@@ -22,6 +22,7 @@ if b["firm"]["logo"]:
 
 pages = [
     st.Page("views/get_started.py", title="Get Started", icon="🚀", default=True),
+    st.Page("views/dashboard.py", title="Dashboard", icon="📊"),
     st.Page("views/accounts.py", title="Chart of Accounts", icon="📒"),
     st.Page("views/journal.py", title="Journal Entries", icon="✏️"),
     st.Page("views/account_ledger.py", title="General Ledger", icon="📖"),

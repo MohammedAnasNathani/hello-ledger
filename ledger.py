@@ -206,6 +206,55 @@ def account_ledger(conn, account_id):
     return out
 
 
+
+def dashboard_snapshot(conn, revenue_from=None, revenue_to=None, recent_limit=5):
+    """Landing-page numbers: cash on hand, period revenue, recent entries.
+
+    Cash is the ending balance of every Asset account named ``Cash``
+    (case-insensitive), or the first Asset account if none match.
+    Revenue is credit-normal: credits minus debits on Revenue accounts
+    inside the optional date window.
+    """
+    accounts = list_accounts(conn)
+    cash_accounts = [
+        a for a in accounts
+        if a["type"] == "Asset" and a["name"].strip().lower() == "cash"
+    ]
+    if not cash_accounts:
+        cash_accounts = [a for a in accounts if a["type"] == "Asset"][:1]
+
+    cash_cents = 0
+    for a in cash_accounts:
+        rows = account_ledger(conn, a["id"])
+        if rows:
+            cash_cents += rows[-1]["balance_cents"]
+
+    rev_sql = """
+        SELECT COALESCE(SUM(l.credit_cents), 0) - COALESCE(SUM(l.debit_cents), 0) AS rev
+        FROM journal_lines l
+        JOIN journal_entries e ON e.id = l.entry_id
+        JOIN accounts a ON a.id = l.account_id
+        WHERE a.type = 'Revenue'
+    """
+    params = []
+    if revenue_from:
+        rev_sql += " AND e.entry_date >= ?"
+        params.append(revenue_from)
+    if revenue_to:
+        rev_sql += " AND e.entry_date <= ?"
+        params.append(revenue_to)
+    rev_row = conn.execute(rev_sql, params).fetchone()
+    revenue_cents = int(rev_row["rev"] or 0) if rev_row else 0
+
+    return {
+        "cash_cents": cash_cents,
+        "revenue_cents": revenue_cents,
+        "revenue_from": revenue_from,
+        "revenue_to": revenue_to,
+        "recent_entries": list_entries(conn, limit=recent_limit),
+    }
+
+
 def trial_balance(conn):
     """Every account's net balance, shown in the debit or credit column.
 
