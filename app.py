@@ -26,6 +26,7 @@ pages = [
     st.Page("views/journal.py", title="Journal Entries", icon="✏️"),
     st.Page("views/account_ledger.py", title="General Ledger", icon="📖"),
     st.Page("views/trial_balance.py", title="Trial Balance", icon="⚖️"),
+    st.Page("views/income_statement.py", title="Income Statement", icon="📈"),
 ]
 
 nav = st.navigation(pages)

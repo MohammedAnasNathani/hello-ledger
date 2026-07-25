@@ -237,3 +237,51 @@ def trial_balance(conn):
             }
         )
     return out, total_debits, total_credits
+
+
+def income_statement(conn):
+    """Profit and loss: Revenue − Expenses = Net income.
+
+    Returns a dict with ``revenues`` and ``expenses`` row lists
+    (number, name, amount_cents), plus ``total_revenue``, ``total_expenses``,
+    and ``net_income_cents``.
+    """
+    rows = conn.execute(
+        """
+        SELECT a.number, a.name, a.type,
+               COALESCE(SUM(l.debit_cents), 0) - COALESCE(SUM(l.credit_cents), 0) AS net
+        FROM accounts a LEFT JOIN journal_lines l ON l.account_id = a.id
+        GROUP BY a.id ORDER BY a.number
+        """
+    ).fetchall()
+
+    revenues, expenses = [], []
+    total_revenue = total_expenses = 0
+
+    for r in rows:
+        net = r["net"]
+        if r["type"] == "Revenue":
+            amount = -net  # credit-normal
+            if amount == 0:
+                continue
+            revenues.append(
+                {"number": r["number"], "name": r["name"], "amount_cents": amount}
+            )
+            total_revenue += amount
+        elif r["type"] == "Expense":
+            amount = net  # debit-normal
+            if amount == 0:
+                continue
+            expenses.append(
+                {"number": r["number"], "name": r["name"], "amount_cents": amount}
+            )
+            total_expenses += amount
+
+    return {
+        "revenues": revenues,
+        "expenses": expenses,
+        "total_revenue": total_revenue,
+        "total_expenses": total_expenses,
+        "net_income_cents": total_revenue - total_expenses,
+    }
+
