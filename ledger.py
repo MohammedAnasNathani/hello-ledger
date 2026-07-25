@@ -237,3 +237,76 @@ def trial_balance(conn):
             }
         )
     return out, total_debits, total_credits
+
+
+def balance_sheet(conn):
+    """Statement of financial position: Assets = Liabilities + Equity.
+
+    Revenue and Expense nets are closed into *Net income* under Equity so
+    the accounting equation holds when the books are balanced.
+
+    Returns a dict with section row lists and totals (all amounts in cents).
+    """
+    rows = conn.execute(
+        """
+        SELECT a.number, a.name, a.type,
+               COALESCE(SUM(l.debit_cents), 0) - COALESCE(SUM(l.credit_cents), 0) AS net
+        FROM accounts a LEFT JOIN journal_lines l ON l.account_id = a.id
+        GROUP BY a.id ORDER BY a.number
+        """
+    ).fetchall()
+
+    assets, liabilities, equity = [], [], []
+    total_assets = total_liabilities = total_equity = 0
+    revenue_credits = expense_debits = 0
+
+    for r in rows:
+        net = r["net"]  # debits − credits
+        t = r["type"]
+        if t == "Asset":
+            amount = net
+            if amount == 0:
+                continue
+            assets.append({"number": r["number"], "name": r["name"], "amount_cents": amount})
+            total_assets += amount
+        elif t == "Liability":
+            amount = -net  # credit-normal
+            if amount == 0:
+                continue
+            liabilities.append(
+                {"number": r["number"], "name": r["name"], "amount_cents": amount}
+            )
+            total_liabilities += amount
+        elif t == "Equity":
+            amount = -net
+            if amount == 0:
+                continue
+            equity.append(
+                {"number": r["number"], "name": r["name"], "amount_cents": amount}
+            )
+            total_equity += amount
+        elif t == "Revenue":
+            revenue_credits += -net  # credit balance as positive revenue
+        elif t == "Expense":
+            expense_debits += net  # debit balance as positive expense
+
+    net_income = revenue_credits - expense_debits
+    if net_income != 0:
+        equity.append(
+            {
+                "number": "",
+                "name": "Net income (Revenue − Expense)",
+                "amount_cents": net_income,
+            }
+        )
+        total_equity += net_income
+
+    return {
+        "assets": assets,
+        "liabilities": liabilities,
+        "equity": equity,
+        "total_assets": total_assets,
+        "total_liabilities": total_liabilities,
+        "total_equity": total_equity,
+        "net_income_cents": net_income,
+    }
