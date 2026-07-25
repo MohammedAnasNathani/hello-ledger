@@ -174,13 +174,24 @@ def entry_lines(conn, entry_id):
 # ---------------------------------------------------------------- reports
 
 
-def account_ledger(conn, account_id):
+def account_ledger(conn, account_id, date_from=None, date_to=None):
     """One account's activity in date order, with a running balance.
 
     The running balance is shown in the account's *normal* direction:
     debits increase Assets and Expenses; credits increase everything else.
+
+    Optional ``date_from`` / ``date_to`` (``YYYY-MM-DD``, inclusive) limit
+    which activity rows appear. The running balance still compounds from the
+    beginning of time: when ``date_from`` is set, a synthetic **Opening
+    balance** row carries forward everything before the window so a January
+    view does not look artificially zeroed.
     """
-    account = conn.execute("SELECT * FROM accounts WHERE id = ?", (account_id,)).fetchone()
+    account = conn.execute(
+        "SELECT * FROM accounts WHERE id = ?", (account_id,)
+    ).fetchone()
+    if account is None:
+        raise LedgerError(f"No account with id {account_id}.")
+
     rows = conn.execute(
         """
         SELECT e.entry_date, e.description, l.debit_cents, l.credit_cents
@@ -191,19 +202,51 @@ def account_ledger(conn, account_id):
     ).fetchall()
 
     direction = 1 if account["type"] in DEBIT_NORMAL else -1
-    balance, out = 0, []
+    balance = 0
+    opening_balance = 0
+    activity = []
+
     for r in rows:
         balance += direction * (r["debit_cents"] - r["credit_cents"])
-        out.append(
+        d = r["entry_date"]
+        if date_from and d < date_from:
+            opening_balance = balance
+            continue
+        if date_to and d > date_to:
+            continue
+        activity.append(
             {
-                "date": r["entry_date"],
+                "date": d,
                 "description": r["description"],
                 "debit_cents": r["debit_cents"],
                 "credit_cents": r["credit_cents"],
                 "balance_cents": balance,
+                "is_opening": False,
             }
         )
+
+    if date_from is None and date_to is None:
+        # Legacy shape: plain activity rows, no opening sentinel.
+        return [
+            {k: v for k, v in row.items() if k != "is_opening"}
+            for row in activity
+        ]
+
+    out = []
+    if date_from is not None:
+        out.append(
+            {
+                "date": date_from,
+                "description": "Opening balance",
+                "debit_cents": 0,
+                "credit_cents": 0,
+                "balance_cents": opening_balance,
+                "is_opening": True,
+            }
+        )
+    out.extend(activity)
     return out
+
 
 
 def trial_balance(conn):
