@@ -95,6 +95,19 @@ def add_account(conn, number, name, type_):
     conn.commit()
 
 
+
+def filter_accounts(accounts, q):
+    """Case-insensitive filter by account number or name. Empty *q* → all."""
+    q = (q or "").strip().lower()
+    if not q:
+        return list(accounts)
+    return [
+        a
+        for a in accounts
+        if q in str(a["number"]).lower() or q in str(a["name"]).lower()
+    ]
+
+
 def list_accounts(conn):
     """All accounts, ordered by account number."""
     return conn.execute("SELECT * FROM accounts ORDER BY number").fetchall()

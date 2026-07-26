@@ -14,11 +14,28 @@ if (flash := st.session_state.pop("account_added", None)):
 accounts = ledger.list_accounts(conn)
 
 if accounts:
-    st.dataframe(
-        [{"Number": a["number"], "Account": a["name"], "Type": a["type"]} for a in accounts],
-        hide_index=True,
-        width="stretch",
+    q = st.text_input(
+        "Search accounts",
+        placeholder="Filter by number or name — e.g. rev, 10, cash",
+        help="Case-insensitive match on account number or name.",
     )
+    filtered = ledger.filter_accounts(accounts, q)
+
+    if filtered:
+        st.caption(f"Showing {len(filtered)} of {len(accounts)} accounts.")
+        st.dataframe(
+            [
+                {"Number": a["number"], "Account": a["name"], "Type": a["type"]}
+                for a in filtered
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+    else:
+        st.info(
+            f"No accounts match “{(q or '').strip()}”. "
+            "Clear the search to see everything again."
+        )
 else:
     st.info(
         "No accounts yet — add your first one below. Tip: the usual numbering puts "
