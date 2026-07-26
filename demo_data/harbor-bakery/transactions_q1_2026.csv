@@ -1,0 +1,33 @@
+date,description,debit_account,credit_account,amount
+2026-01-03,Weekend counter sales,1000,4000,1850.00
+2026-01-05,Buy flour and butter,1200,2000,620.00
+2026-01-07,Pay January rent,5200,1000,2400.00
+2026-01-10,Catering - City Hall event,1100,4100,3200.00
+2026-01-12,Collect catering receivable,1000,1100,3200.00
+2026-01-15,Baker wages,5100,1000,2800.00
+2026-01-18,Pay ingredient invoice,2000,1000,620.00
+2026-01-20,Utility bill,5300,1000,410.00
+2026-01-22,Saturday market sales,1000,4000,940.00
+2026-01-25,Packaging supplies,5400,1000,175.00
+2026-01-28,Move finished goods to inventory,1300,1200,900.00
+2026-02-02,Valentine pre-orders deposit sales,1000,4000,2100.00
+2026-02-05,Ingredient restock,1200,2000,780.00
+2026-02-08,Social media ads,5500,1000,250.00
+2026-02-12,Catering - Harbor wedding,1100,4100,4500.00
+2026-02-14,Counter sales Valentine weekend,1000,4000,3600.00
+2026-02-16,Collect wedding catering,1000,1100,4500.00
+2026-02-18,Baker wages,5100,1000,2800.00
+2026-02-20,Pay AP ingredients,2000,1000,780.00
+2026-02-22,Insurance installment,5600,1000,300.00
+2026-02-25,COGS ingredients used,5000,1200,1100.00
+2026-03-01,March rent,5200,1000,2400.00
+2026-03-05,Spring menu launch sales,1000,4000,1650.00
+2026-03-08,Buy specialty chocolate,1200,1000,420.00
+2026-03-12,Office park catering,1100,4100,2100.00
+2026-03-15,Baker wages,5100,1000,2900.00
+2026-03-18,Collect office catering,1000,1100,2100.00
+2026-03-20,Utilities,5300,1000,390.00
+2026-03-22,Weekend sales,1000,4000,1280.00
+2026-03-25,Owner draw,3100,1000,500.00
+2026-03-28,COGS ingredients used,5000,1200,950.00
+2026-03-31,Monthly depreciation,5700,1600,200.00

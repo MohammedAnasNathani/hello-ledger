@@ -1,0 +1,23 @@
+account_number,name,type
+1000,Cash - Register & Bank,Asset
+1100,Accounts Receivable,Asset
+1200,Inventory - Ingredients,Asset
+1300,Inventory - Finished Goods,Asset
+1500,Kitchen Equipment,Asset
+1600,Accumulated Depreciation - Equipment,Asset
+2000,Accounts Payable,Liability
+2100,Sales Tax Payable,Liability
+2500,Equipment Loan,Liability
+3000,Owner Capital,Equity
+3100,Owner Draws,Equity
+3900,Retained Earnings,Equity
+4000,Bread & Pastry Sales,Revenue
+4100,Catering Revenue,Revenue
+5000,Cost of Goods - Ingredients,Expense
+5100,Wages - Bakers,Expense
+5200,Rent - Storefront,Expense
+5300,Utilities,Expense
+5400,Packaging & Supplies,Expense
+5500,Marketing,Expense
+5600,Insurance,Expense
+5700,Depreciation Expense,Expense

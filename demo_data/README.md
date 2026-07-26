@@ -18,3 +18,9 @@ Import them in that order via the app's **Get Started** page — or click
 **Never put real client data in this repo** — not in these files, not in new
 ones, not in screenshots. If you want a different dataset, invent one (see the
 "second demo company" issue).
+
+## Second company: Harbor Bakery
+
+See [`harbor-bakery/`](harbor-bakery/) for a bakery + catering dataset
+(issue #8). Same three-CSV shape; import after **Start fresh**.
+
