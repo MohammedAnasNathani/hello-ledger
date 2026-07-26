@@ -64,10 +64,30 @@ def connect(db_path):
 
 
 def to_cents(amount):
-    """Turn a dollar amount (like 19.99 or '19.99') into integer cents."""
+    """Turn a dollar amount (like 19.99 or '19.99') into integer cents.
+
+    Accepts ints/floats and numeric strings. Thousands separators (commas)
+    are stripped so CSV/export pastes like ``1,234.56`` work. Invalid
+    input raises ``LedgerError`` with a plain-language message.
+    """
     if amount is None or amount == "":
         return 0
-    return int(round(float(amount) * 100))
+    if isinstance(amount, bool):
+        # bool is a subclass of int — reject it as a money amount.
+        raise LedgerError(f"Not a dollar amount: {amount!r}.")
+    if isinstance(amount, int):
+        return amount * 100
+    if isinstance(amount, float):
+        return int(round(amount * 100))
+    text = str(amount).strip().replace(",", "")
+    if text == "":
+        return 0
+    try:
+        return int(round(float(text) * 100))
+    except ValueError as err:
+        raise LedgerError(
+            f"Not a dollar amount: {amount!r}. Use something like 19.99 or 1,234.56."
+        ) from err
 
 
 def format_money(cents):

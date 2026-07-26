@@ -141,3 +141,38 @@ def test_trial_balance_always_balances(conn):
     assert by_number["5000"]["debit_cents"] == 30000   # Rent
     # The paid-off credit card shows no balance on either side.
     assert by_number["2000"]["debit_cents"] == by_number["2000"]["credit_cents"] == 0
+
+
+# ------------------------------------------------------ money edge cases (#10)
+
+
+def test_to_cents_large_and_negative():
+    assert ledger.to_cents("1234567.89") == 123_456_789
+    assert ledger.to_cents("-100.50") == -10_050
+    assert ledger.to_cents(-0.01) == -1
+    assert ledger.to_cents("1000000.00") == 100_000_000
+
+
+def test_to_cents_accepts_comma_thousands():
+    assert ledger.to_cents("1,234.56") == 123_456
+    assert ledger.to_cents("12,345,678.90") == 1_234_567_890
+
+
+def test_to_cents_float_edge_pennies():
+    # Classic binary float traps — must still land on whole cents.
+    assert ledger.to_cents("0.1") == 10
+    assert ledger.to_cents("0.2") == 20
+    assert ledger.to_cents(0.3) == 30
+
+
+def test_to_cents_rejects_garbage():
+    with pytest.raises(ledger.LedgerError, match="Not a dollar amount"):
+        ledger.to_cents("abc")
+    with pytest.raises(ledger.LedgerError, match="Not a dollar amount"):
+        ledger.to_cents("12.34.56")
+
+
+def test_format_money_negatives_and_millions():
+    assert ledger.format_money(-10_050) == "-100.50"
+    assert ledger.format_money(123_456_789) == "1,234,567.89"
+    assert ledger.format_money(1) == "0.01"
